@@ -14,7 +14,7 @@ export default function Page() {
 
   const [emailAddress, setEmailAddress] = React.useState('')
   const [password, setPassword] = React.useState('')
-const [error, setError] = React.useState('')
+  const [error, setError] = React.useState('')
 
 
   // Handle the submission of the sign-in form
@@ -39,11 +39,8 @@ const [error, setError] = React.useState('')
         console.error(JSON.stringify(signInAttempt, null, 2))
       }
     } catch (err) {
-      if (err.errors?.[0]?.code==="form_password_incorrect") {
-        setError("OOps... Password is incorrect!")
-      } else {
-         setError("An error occurred. please try again later" )   
-      }
+      console.log("Clerk sign-in error:", JSON.stringify(err, null, 2));
+      setError(err.errors?.[0]?.message || "Something went wrong.");
     }
   }
 
@@ -54,45 +51,44 @@ const [error, setError] = React.useState('')
 
       <Text style={styles.title}>Welcome Back</Text>
 
- {error? (
-        <View style={styles.errorBox} >
-        <Ionicons name='alert-circle' size={20} color={COLORS.expense} />
-        <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity  onPress={() => setError("")}>
+      {error ? (
+        <View style={styles.errorBox}>
+          <Ionicons name='alert-circle' size={20} color={COLORS.expense} />
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity onPress={() => setError("")}>
             <Ionicons name='close' size={20} color={COLORS.textLight}/>
-        </TouchableOpacity>
+          </TouchableOpacity>
         </View>
-    ):null}
+      ) : null}
 
       <TextInput
-                style={[styles.input , error && styles.errorInput]}
-                autoCapitalize="none"
-                value={emailAddress}
-                placeholder="Enter email"
-                placeholderTextColor="#9A8478"
-                onChangeText={(email) => setEmailAddress(email)}
-              />
-     <TextInput
-              style={[styles.input , error && styles.errorInput]}
-              autoCapitalize="none"
-              value={password}
-              placeholder="Enter password"
-              placeholderTextColor="#9A8478"
-              secureTextEntry={true}
-              onChangeText={(password) => setPassword(password)}
-            />
+        style={[styles.input , error && styles.errorInput]}
+        autoCapitalize="none"
+        value={emailAddress}
+        placeholder="Enter email"
+        placeholderTextColor="#9A8478"
+        onChangeText={(email) => setEmailAddress(email)}
+      />
+      <TextInput
+        style={[styles.input , error && styles.errorInput]}
+        autoCapitalize="none"
+        value={password}
+        placeholder="Enter password"
+        placeholderTextColor="#9A8478"
+        secureTextEntry={true}
+        onChangeText={(password) => setPassword(password)}
+      />
 
-      <TouchableOpacity style={styles.button}onPress={onSignInPress}>
-          <Text style={styles.buttonText}>SignIn</Text>
-        </TouchableOpacity>
+      <TouchableOpacity style={styles.button} onPress={onSignInPress}>
+        <Text style={styles.buttonText}>SignIn</Text>
+      </TouchableOpacity>
 
-     
-        <View style={styles.footerContainer}>
-          <Text style={styles.footerText}>Don't have an account?</Text>
-          <Link href="/sign-up">
-            <Text style={styles.linkText}>Sign up</Text>
-          </Link>
-        </View>
+      <View style={styles.footerContainer}>
+        <Text style={styles.footerText}>Don't have an account?</Text>
+        <Link href="/sign-up">
+          <Text style={styles.linkText}>Sign up</Text>
+        </Link>
+      </View>
 
       </View>
     </KeyboardAwareScrollView>

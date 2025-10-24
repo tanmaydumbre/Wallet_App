@@ -1,70 +1,94 @@
-// react custom hook file
+// hooks/useTransaction.js
 import { useCallback, useState } from "react";
 import { Alert } from "react-native";
 import { API_URL } from "../constants/api";
 
-// const API_URL = "https://wallet-api-2bue.onrender.com/api" // use this if you are using physical device
-// const API_URL = "http://localhost/transactions/api"  -    use this if you are using emulator
-
 export const useTransaction = (userId) => {
-     const [transactions, setTranansactions] = useState([])
-     const [summary, setSummary] = useState({
-        balance: 0,
-        income: 0,
-        expenses: 0
-     });
-     const [Isloading, setIsloading] = useState(true);
+  const [transactions, setTransactions] = useState([]);
+  const [summary, setSummary] = useState({
+    balance: 0,
+    income: 0,
+    expenses: 0
+  });
+  const [Isloading, setIsloading] = useState(true);
 
-     // useCallback is used for performance reasons, it will memoize the function
-     const fetchTransactions = useCallback(async () => {
-        try {
-            const response = await fetch(`${API_URL}/transactions/${userId}`)
-            const data = await response.json()
-            setTranansactions(data)
-        } catch (error) {
-            console.error("Error fetching transactions",error)
-            
-        }
-     },[userId]);
+  // Fetch transactions
+  const fetchTransactions = useCallback(async () => {
+    try {
+      const response = await fetch(`${API_URL}/transactions/${userId}`);
+      if (!response.ok) throw new Error("Failed to fetch transactions");
 
-       const fetchSummary = useCallback(async () => {
-        try {
-            const response = await fetch(`${API_URL}/transactions/summary/${userId}`)
-            const data = await response.json()
-            setSummary(data)
-        } catch (error) {
-            console.error("Error fetching transactions",error)
-            
-        }
-     },[userId])
+      const data = await response.json();
+      console.log("Fetched transactions:", data);
 
-    const loadData = useCallback(async () => {
-        if (!userId) return;
-        setIsloading(true);
-        try {
-            // can run in parallel
-            await Promise.all([fetchTransactions(),fetchSummary()]);
-        } catch (error) {
-            console.log("Error loading data!",error)
-            
-        }finally {
-            setIsloading(false)
-        }
-
-    },[fetchTransactions,fetchSummary,userId]);
-
-    const deleteTransaction = async (id) => {
-        try {
-            const response = await fetch(`${API_URL}/transactions/${id}`,{method:"DELETE"})
-            if(!response.ok) throw new Error("Failed to delete transaction");
-
-            // Refresh data after deletion
-            loadData();
-            Alert.alert("Success","transaction deleted successfully")
-        } catch (error) {
-            console.log("Error deleting transaction",error)
-            Alert.alert("Error",error.message)
-        }
+      // Handle case if API wraps data
+      if (Array.isArray(data)) {
+        setTransactions(data);
+      } else if (Array.isArray(data.transactions)) {
+        setTransactions(data.transactions);
+      } else {
+        setTransactions([]);
+      }
+    } catch (error) {
+      console.error("Error fetching transactions", error);
+      Alert.alert("Error", "Failed to load transactions");
+      setTransactions([]);
     }
-    return { transactions, summary, Isloading, loadData, deleteTransaction }
-}   
+  }, [userId]);
+
+  // Fetch summary
+  const fetchSummary = useCallback(async () => {
+    try {
+      const response = await fetch(`${API_URL}/transactions/summary/${userId}`);
+      if (!response.ok) throw new Error("Failed to fetch transaction summary");
+
+      const data = await response.json();
+      console.log("Fetched summary:", data);
+
+      if (data && typeof data === "object") {
+        setSummary({
+          balance: data.balance || 0,
+          income: data.income || 0,
+          expenses: data.expenses || 0
+        });
+      } else {
+        setSummary({ balance: 0, income: 0, expenses: 0 });
+      }
+    } catch (error) {
+      console.error("Error fetching transaction summary", error);
+      Alert.alert("Error", "Failed to load transaction summary");
+      setSummary({ balance: 0, income: 0, expenses: 0 });
+    }
+  }, [userId]);
+
+  // Load all data
+  const loadData = useCallback(async () => {
+    if (!userId) return;
+    setIsloading(true);
+    try {
+      await Promise.all([fetchTransactions(), fetchSummary()]);
+    } catch (error) {
+      console.error("Error loading data!", error);
+      Alert.alert("Error", "Something went wrong while loading data");
+    } finally {
+      setIsloading(false);
+    }
+  }, [fetchTransactions, fetchSummary, userId]);
+
+  // Delete transaction
+  const deleteTransaction = async (id) => {
+    try {
+      const response = await fetch(`${API_URL}/transactions/${id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Failed to delete transaction");
+
+      await loadData();
+      Alert.alert("Success", "Transaction deleted successfully");
+    } catch (error) {
+      console.error("Error deleting transaction", error);
+      Alert.alert("Error", error.message);
+    }
+  };
+
+  return { transactions, summary, Isloading, loadData, deleteTransaction };
+};
+

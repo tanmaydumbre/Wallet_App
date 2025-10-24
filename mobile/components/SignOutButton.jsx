@@ -3,7 +3,7 @@ import * as Linking from "expo-linking";
 import { useClerk } from "@clerk/clerk-expo";
 import { styles } from "../assets/styles/home.styles";
 import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "react-native/Libraries/NewAppScreen";
+import { COLORS, Colors } from "../constants/colors";;
 
 export const SignOutButton = () => {
     const {signOut} = useClerk();
@@ -17,7 +17,7 @@ export const SignOutButton = () => {
     };
     return (
         <TouchableOpacity style={styles.logoutButton} onPress={handleSignOut}>
-            <Ionicons name="log-out-outline" size={22} color={Colors.Textext}/>
+            <Ionicons name="log-out-outline" size={22} color={COLORS.text}/>
         </TouchableOpacity>
     );
 }

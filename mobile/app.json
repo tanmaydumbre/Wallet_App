@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.tanmay15.mobile"
     },
     "web": {
       "bundler": "metro",
@@ -33,10 +34,19 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f22b78eb-4f6f-41a6-a6da-e687faa078a9"
+      },
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_YXdhcmUtcG9ueS05OS5jbGVyay5hY2NvdW50cy5kZXYk"
+
     }
   }
 }
